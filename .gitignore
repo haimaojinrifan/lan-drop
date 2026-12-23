@@ -1,0 +1,25 @@
+# Build & release outputs
+build/
+dist/
+*.exe
+*.obj
+*.o
+*.a
+*.lib
+*.pdb
+
+# Runtime transfer folders
+lan_inbox/
+lan_share/
+downloads/
+.landrop_tmp/
+*.part
+*.ldpart
+*.ldetag
+
+# IDE / OS metadata
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

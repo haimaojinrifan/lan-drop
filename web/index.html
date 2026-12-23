@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>LAN-Drop · 局域网互传</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="pin-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-title">输入 6 位访问码</div>
+      <p class="modal-desc">请在主机终端查看本次启动生成的 6 位 PIN 码，或直接使用手机扫描终端二维码免密登录。</p>
+      <input id="pin-input" type="text" inputmode="numeric" maxlength="16" placeholder="例如 482913" autocomplete="off" />
+      <div id="pin-error" class="error-text"></div>
+      <button id="pin-submit" class="btn btn-primary full-width">解锁连接</button>
+    </div>
+  </div>
+
+  <div id="qr-modal" class="modal hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div class="modal-title">连接地址与二维码</div>
+        <button id="qr-close" class="btn btn-ghost">关闭</button>
+      </div>
+      <p class="modal-desc">同 Wi-Fi 手机建议扫描「物理局域网」二维码；远程联机电脑请复制「Radmin LAN / 虚拟局域网」地址。</p>
+      <div id="modal-pin-banner" class="card hidden" style="margin-bottom:12px;text-align:center;"></div>
+      <div id="nic-list" class="nic-list"></div>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <div class="brand-name">LAN-Drop</div>
+        <div id="host-meta" class="brand-sub">正在连接主机...</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="btn-qr" class="btn btn-secondary">二维码 / 网卡</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs">
+      <button class="tab active" data-tab="upload">上传文件</button>
+      <button class="tab" data-tab="shares">共享下载</button>
+      <button class="tab" data-tab="inbox">已接收 (收件箱)</button>
+      <button class="tab" data-tab="pending">未完成断点 <span id="pending-badge" class="badge hidden">0</span></button>
+    </nav>
+
+    <!-- Upload Tab -->
+    <section id="tab-upload" class="panel active">
+      <div id="dropzone" class="dropzone">
+        <div class="dropzone-icon">⬆</div>
+        <div class="dropzone-title">拖拽文件或文件夹到此处</div>
+        <div class="dropzone-sub">支持大文件 4MB 分片并发上传、断网自动重试与重启断点续传</div>
+        <div class="dropzone-actions">
+          <button id="btn-pick-files" class="btn btn-primary">选择文件</button>
+          <button id="btn-pick-folder" class="btn btn-secondary">选择文件夹</button>
+        </div>
+        <input id="file-input" type="file" multiple hidden />
+        <input id="folder-input" type="file" webkitdirectory directory multiple hidden />
+      </div>
+
+      <div class="toolbar">
+        <label class="inline-option">
+          并发数
+          <select id="concurrency-select">
+            <option value="2">2 线程 (弱网/虚拟网)</option>
+            <option value="4" selected>4 线程 (默认)</option>
+            <option value="6">6 线程 (千兆内网)</option>
+          </select>
+        </label>
+        <button id="btn-clear-done" class="btn btn-ghost">清除已完成记录</button>
+      </div>
+
+      <div id="upload-queue" class="task-list">
+        <div class="empty-hint">暂无上传任务，选择文件后自动开始传输。</div>
+      </div>
+    </section>
+
+    <!-- Shared Files Tab -->
+    <section id="tab-shares" class="panel">
+      <div class="browser-bar">
+        <div id="shares-breadcrumb" class="breadcrumb"></div>
+        <button id="btn-refresh-shares" class="btn btn-ghost">刷新</button>
+      </div>
+      <div id="shares-list" class="file-list"></div>
+    </section>
+
+    <!-- Inbox Files Tab -->
+    <section id="tab-inbox" class="panel">
+      <div class="browser-bar">
+        <div id="inbox-breadcrumb" class="breadcrumb"></div>
+        <button id="btn-refresh-inbox" class="btn btn-ghost">刷新</button>
+      </div>
+      <div id="inbox-list" class="file-list"></div>
+    </section>
+
+    <!-- Pending Resumable Sessions Tab -->
+    <section id="tab-pending" class="panel">
+      <div class="browser-bar">
+        <div class="panel-note">中断的上传会保留 7 天；重新选择同一文件将自动秒接断点，也可手动清理释放空间。</div>
+        <button id="btn-refresh-pending" class="btn btn-ghost">刷新</button>
+      </div>
+      <div id="pending-list" class="task-list"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
